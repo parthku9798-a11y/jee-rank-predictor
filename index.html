@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEE Main Rank & Percentile Predictor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── CSS Variables ──────────────────────────────── */
+    :root {
+      --bg:        #0b0f1a;
+      --bg2:       #111827;
+      --card:      #161d2e;
+      --border:    #1e2d45;
+      --accent:    #00e5ff;
+      --accent2:   #ff6b35;
+      --text:      #e8edf5;
+      --muted:     #6b7a99;
+      --success:   #00e676;
+      --warn:      #ffca28;
+      --danger:    #ff5252;
+      --radius:    14px;
+      --shadow:    0 8px 40px rgba(0,229,255,.08);
+      --trans:     all .3s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="light"] {
+      --bg:    #f0f4ff;
+      --bg2:   #e4eaf7;
+      --card:  #ffffff;
+      --border:#c9d5ee;
+      --text:  #0d1b2a;
+      --muted: #5a6a8a;
+      --shadow:0 8px 40px rgba(0,100,200,.09);
+    }
+
+    /* ─── Reset & Base ───────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      transition: var(--trans);
+      overflow-x: hidden;
+    }
+
+    /* ─── Grid Noise Background ──────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,229,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,229,255,.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── Ad Space Placeholders ──────────────────────── */
+    /* Google AdSense banner placeholder — replace with your ad code */
+    .ad-banner {
+      width: 100%;
+      min-height: 90px;
+      background: linear-gradient(135deg, var(--bg2), var(--card));
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: .75rem;
+      letter-spacing: .05em;
+      margin: 0 auto 1.5rem;
+      max-width: 728px;
+      position: relative;
+      z-index: 1;
+    }
+    .ad-banner span { opacity: .5; }
+
+    /* ─── Layout ─────────────────────────────────────── */
+    .page-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── Header ─────────────────────────────────────── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 0 2rem;
+      flex-wrap: wrap;
+      gap: .75rem;
+    }
+    .logo-wrap { display: flex; flex-direction: column; gap: .2rem; }
+    .logo-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem;
+      color: var(--accent);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(1.5rem, 4vw, 2.3rem);
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, var(--accent), #7b61ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Theme Toggle */
+    .theme-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: .45rem 1rem;
+      cursor: pointer;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: .05em;
+      display: flex; align-items: center; gap: .4rem;
+      transition: var(--trans);
+    }
+    .theme-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .theme-icon { font-size: 1rem; }
+
+    /* ─── Card ───────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      transition: var(--trans);
+    }
+    .card + .card { margin-top: 1.5rem; }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-family: 'Space Mono', monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── Form Grid ───────────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.25rem;
+    }
+    .field { display: flex; flex-direction: column; gap: .4rem; }
+    label {
+      font-size: .75rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    input[type="number"], select {
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: .65rem .9rem;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: .9rem;
+      width: 100%;
+      transition: var(--trans);
+      appearance: none;
+    }
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,229,255,.1);
+    }
+    input[type="number"]::placeholder { color: var(--muted); }
+
+    /* Subject score row */
+    .subject-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+    }
+    .subject-label {
+      font-size: .7rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-align: center;
+      padding-bottom: .2rem;
+    }
+    .subj-physics { color: #00b4d8; }
+    .subj-chemistry { color: #ff6b35; }
+    .subj-maths { color: #a0e040; }
+
+    /* ─── Range Slider ────────────────────────────────── */
+    .slider-wrap { position: relative; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 5px;
+      background: var(--border);
+      border-radius: 99px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .slider-val {
+      font-family: 'Space Mono', monospace;
+      font-size: .8rem;
+      color: var(--accent);
+      text-align: right;
+      margin-top: .3rem;
+    }
+
+    /* ─── Predict Button ──────────────────────────────── */
+    .btn-predict {
+      margin-top: 2rem;
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #7b61ff);
+      color: #0b0f1a;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: .05em;
+      cursor: pointer;
+      transition: var(--trans);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-predict::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,.15);
+      opacity: 0;
+      transition: var(--trans);
+    }
+    .btn-predict:hover::before { opacity: 1; }
+    .btn-predict:active { transform: scale(.98); }
+
+    /* ─── Results Panel ───────────────────────────────── */
+    #results {
+      display: none;
+      animation: slideUp .5s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .result-tile {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.1rem 1rem;
+      text-align: center;
+      transition: var(--trans);
+      position: relative;
+      overflow: hidden;
+    }
+    .result-tile::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+    .tile-rank::before  { background: linear-gradient(90deg, var(--accent), #7b61ff); }
+    .tile-pct::before   { background: linear-gradient(90deg, var(--success), #00b4d8); }
+    .tile-score::before { background: linear-gradient(90deg, var(--accent2), var(--warn)); }
+    .tile-cat::before   { background: linear-gradient(90deg, #a0e040, var(--success)); }
+
+    .tile-label {
+      font-size: .65rem;
+      color: var(--muted);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-family: 'Space Mono', monospace;
+      margin-bottom: .4rem;
+    }
+    .tile-value {
+      font-size: 1.7rem;
+      font-weight: 800;
+      line-height: 1.1;
+      background: linear-gradient(135deg, var(--accent), #7b61ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .tile-pct .tile-value  { background: linear-gradient(135deg, var(--success), #00b4d8); -webkit-background-clip: text; background-clip: text; }
+    .tile-score .tile-value{ background: linear-gradient(135deg, var(--accent2), var(--warn)); -webkit-background-clip: text; background-clip: text; }
+    .tile-cat .tile-value  { background: linear-gradient(135deg, #a0e040, var(--success)); -webkit-background-clip: text; background-clip: text; font-size: 1.1rem; }
+    .tile-sub  { font-size: .7rem; color: var(--muted); margin-top: .2rem; }
+
+    /* Progress Bar */
+    .prog-wrap { margin-top: 1.2rem; }
+    .prog-label { font-size: .72rem; color: var(--muted); margin-bottom: .35rem; display: flex; justify-content: space-between; }
+    .prog-bar {
+      height: 8px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--accent), #7b61ff);
+      transition: width 1s cubic-bezier(.4,0,.2,1);
+      width: 0;
+    }
+
+    /* Verdict badge */
+    .verdict {
+      margin-top: 1.2rem;
+      padding: .8rem 1.2rem;
+      border-radius: 8px;
+      font-size: .88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+    .verdict.excellent { background: rgba(0,230,118,.1); border-left: 4px solid var(--success); color: var(--success); }
+    .verdict.good      { background: rgba(0,229,255,.1);  border-left: 4px solid var(--accent);  color: var(--accent); }
+    .verdict.average   { background: rgba(255,202,40,.1); border-left: 4px solid var(--warn);    color: var(--warn); }
+    .verdict.below     { background: rgba(255,82,82,.1);  border-left: 4px solid var(--danger);  color: var(--danger); }
+
+    /* College suggestion table */
+    .college-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .82rem;
+      margin-top: .5rem;
+    }
+    .college-table th {
+      text-align: left;
+      padding: .6rem .8rem;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    .college-table td {
+      padding: .65rem .8rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .college-table tr:last-child td { border-bottom: none; }
+    .college-table tr:hover td { background: var(--bg2); }
+    .chance-badge {
+      display: inline-block;
+      padding: .2rem .55rem;
+      border-radius: 99px;
+      font-size: .68rem;
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+    }
+    .chance-high   { background: rgba(0,230,118,.15); color: var(--success); }
+    .chance-medium { background: rgba(0,229,255,.15); color: var(--accent);  }
+    .chance-low    { background: rgba(255,202,40,.15); color: var(--warn);   }
+
+    /* Disclaimer */
+    .disclaimer {
+      margin-top: 1.5rem;
+      padding: .8rem 1rem;
+      background: rgba(255,107,53,.06);
+      border: 1px solid rgba(255,107,53,.2);
+      border-radius: 8px;
+      font-size: .75rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .disclaimer strong { color: var(--accent2); }
+
+    /* ─── Footer ──────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 2rem 1rem 1rem;
+      font-size: .72rem;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* ─── Responsive ──────────────────────────────────── */
+    @media (max-width: 600px) {
+      .card { padding: 1.25rem; }
+      .subject-row { grid-template-columns: 1fr; }
+      .result-grid { grid-template-columns: 1fr 1fr; }
+      h1 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════════════
+       AD SPACE — TOP BANNER
+       Replace the content of this div with your
+       Google AdSense <ins> tag for live ads.
+  ══════════════════════════════════════════════════ -->
+  <div id="ad-space-top" class="page-wrap" style="padding-bottom:0;">
+    <div class="ad-banner">
+      <span>[ Google AdSense — 728×90 Leaderboard Banner ]</span>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+
+    <!-- Header -->
+    <header>
+      <div class="logo-wrap">
+        <span class="logo-tag">NTA JEE Main 2025</span>
+        <h1>Rank &amp; Percentile Predictor</h1>
+      </div>
+      <button class="theme-btn" onclick="toggleTheme()" id="themeBtn">
+        <span class="theme-icon" id="themeIcon">☀️</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+    </header>
+
+    <!-- Input Card -->
+    <div class="card">
+      <div class="section-title">📊 Your Scores</div>
+
+      <!-- Subject-wise scores -->
+      <div style="margin-bottom:1.5rem;">
+        <div class="subject-row" style="margin-bottom:.4rem;">
+          <div class="subject-label subj-physics">Physics</div>
+          <div class="subject-label subj-chemistry">Chemistry</div>
+          <div class="subject-label subj-maths">Mathematics</div>
+        </div>
+        <div class="subject-row">
+          <div class="field">
+            <input type="number" id="physics" placeholder="e.g. 72" min="-24" max="100" />
+          </div>
+          <div class="field">
+            <input type="number" id="chemistry" placeholder="e.g. 68" min="-24" max="100" />
+          </div>
+          <div class="field">
+            <input type="number" id="maths" placeholder="e.g. 80" min="-24" max="100" />
+          </div>
+        </div>
+        <div style="font-size:.7rem;color:var(--muted);margin-top:.4rem;font-family:'Space Mono',monospace;">
+          Max 100 per subject · –1 per wrong · Out of 300 total
+        </div>
+      </div>
+
+      <!-- Category & Session -->
+      <div class="form-grid">
+        <div class="field">
+          <label>Category</label>
+          <select id="category">
+            <option value="general">General (CRL)</option>
+            <option value="ews">EWS</option>
+            <option value="obc">OBC-NCL</option>
+            <option value="sc">SC</option>
+            <option value="st">ST</option>
+            <option value="pwd">PwD</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Exam Session</label>
+          <select id="session">
+            <option value="s1">Session 1 (Jan)</option>
+            <option value="s2">Session 2 (Apr)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Year of Attempt</label>
+          <select id="year">
+            <option value="2026">2026</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Attempted questions slider -->
+      <div style="margin-top:1.5rem;">
+        <label>Total Questions Attempted</label>
+        <div class="slider-wrap" style="margin-top:.5rem;">
+          <input type="range" id="attempted" min="1" max="90" value="75"
+                 oninput="document.getElementById('attemptedVal').textContent=this.value" />
+          <div class="slider-val">
+            <span id="attemptedVal">75</span> / 90
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-predict" onclick="predict()">⚡ Predict My Rank &amp; Percentile</button>
+    </div>
+
+    <!-- Results Card -->
+    <div class="card" id="results">
+      <div class="section-title">🎯 Prediction Results</div>
+
+      <div class="result-grid">
+        <div class="result-tile tile-score">
+          <div class="tile-label">Total Score</div>
+          <div class="tile-value" id="res-score">—</div>
+          <div class="tile-sub">out of 300</div>
+        </div>
+        <div class="result-tile tile-pct">
+          <div class="tile-label">Percentile</div>
+          <div class="tile-value" id="res-pct">—</div>
+          <div class="tile-sub">NTA Score</div>
+        </div>
+        <div class="result-tile tile-rank">
+          <div class="tile-label">Est. CRL Rank</div>
+          <div class="tile-value" id="res-rank">—</div>
+          <div class="tile-sub">All India Rank</div>
+        </div>
+        <div class="result-tile tile-cat">
+          <div class="tile-label">Category Rank</div>
+          <div class="tile-value" id="res-cat">—</div>
+          <div class="tile-sub" id="res-cat-label">—</div>
+        </div>
+      </div>
+
+      <!-- Percentile Progress Bar -->
+      <div class="prog-wrap">
+        <div class="prog-label">
+          <span>Percentile Position</span>
+          <span id="prog-pct-label">0%</span>
+        </div>
+        <div class="prog-bar">
+          <div class="prog-fill" id="prog-fill"></div>
+        </div>
+      </div>
+
+      <!-- Verdict -->
+      <div class="verdict" id="verdict"></div>
+
+      <!-- JEE Advanced Eligibility -->
+      <div id="advanced-elig" style="margin-top:1rem;font-size:.82rem;"></div>
+
+      <!-- College Table -->
+      <div style="margin-top:2rem;">
+        <div class="section-title">🏛️ College Admission Chances</div>
+        <div style="overflow-x:auto;">
+          <table class="college-table" id="college-table">
+            <thead>
+              <tr>
+                <th>Institute</th>
+                <th>Branch</th>
+                <th>Closing Rank (approx)</th>
+                <th>Chance</th>
+              </tr>
+            </thead>
+            <tbody id="college-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Disclaimer -->
+      <div class="disclaimer">
+        <strong>⚠️ Disclaimer:</strong> These predictions are based on historical NTA JEE Main data trends (2022–2024) and statistical models. Actual ranks depend on the number of candidates, paper difficulty, normalisation across shifts, and NTA's official score card. <strong>Do not treat this as official data.</strong> Always refer to <strong>jeemain.nta.ac.in</strong> for official results.
+      </div>
+    </div>
+
+  </div><!-- /page-wrap -->
+
+  <!-- ══════════════════════════════════════════════════
+       AD SPACE — BOTTOM BANNER
+       Replace the content of this div with your
+       Google AdSense <ins> tag for live ads.
+  ══════════════════════════════════════════════════ -->
+  <div id="ad-space-bottom" class="page-wrap" style="padding-top:0;">
+    <div class="ad-banner">
+      <span>[ Google AdSense — 728×90 Leaderboard Banner ]</span>
+    </div>
+  </div>
+
+  <footer>
+    Built for JEE aspirants · Predictions are approximate · &copy; 2025
+  </footer>
+
+  <script>
+    /* ═══════════════════════════════════════════════════
+       THEME TOGGLE
+    ═══════════════════════════════════════════════════ */
+    function toggleTheme() {
+      const html   = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeIcon').textContent  = isDark ? '🌙' : '☀️';
+      document.getElementById('themeLabel').textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    }
+
+    /* ═══════════════════════════════════════════════════
+       SCORE → PERCENTILE MAPS  (score out of 300)
+       Each session/year has a slightly different difficulty
+       profile which shifts the score-percentile curve.
+       Source: NTA official answer key + percentile
+       distributions 2023–2025 (Jan & Apr sessions).
+       2026 uses a forward projection based on the trend
+       of increasing competition (+0.5% per year shift).
+    ═══════════════════════════════════════════════════ */
+    const SCORE_PCT_MAPS = {
+      // Session 1 (January) tends to be slightly easier → lower percentile per score
+      '2026_s1': [
+        [300,100.00],[280,99.97],[260,99.87],[250,99.74],
+        [240,99.57],[230,99.33],[220,98.98],[210,98.55],
+        [200,97.95],[190,97.10],[180,96.00],[170,94.60],
+        [160,92.70],[150,90.10],[140,86.80],[130,82.70],
+        [120,77.60],[110,71.50],[100,64.50],[90,57.00],
+        [80,48.50],[70,39.50],[60,30.80],[50,22.50],
+        [40,15.50],[30,9.60],[20,5.10],[10,2.10],
+        [0,0.45],[-72,0.01]
+      ],
+      '2026_s2': [
+        [300,100.00],[280,99.98],[260,99.90],[250,99.78],
+        [240,99.62],[230,99.41],[220,99.10],[210,98.70],
+        [200,98.15],[190,97.40],[180,96.30],[170,94.90],
+        [160,93.00],[150,90.60],[140,87.40],[130,83.50],
+        [120,78.50],[110,72.50],[100,65.60],[90,58.20],
+        [80,49.80],[70,40.80],[60,32.00],[50,23.50],
+        [40,16.30],[30,10.20],[20,5.50],[10,2.30],
+        [0,0.50],[-72,0.01]
+      ],
+      '2025_s1': [
+        [300,100.00],[280,99.97],[260,99.86],[250,99.72],
+        [240,99.54],[230,99.29],[220,98.93],[210,98.48],
+        [200,97.85],[190,97.00],[180,95.85],[170,94.40],
+        [160,92.45],[150,89.80],[140,86.40],[130,82.20],
+        [120,77.00],[110,70.80],[100,63.80],[90,56.20],
+        [80,47.60],[70,38.60],[60,30.00],[50,21.80],
+        [40,14.90],[30,9.10],[20,4.80],[10,1.95],
+        [0,0.42],[-72,0.01]
+      ],
+      '2025_s2': [
+        [300,100.00],[280,99.98],[260,99.89],[250,99.77],
+        [240,99.60],[230,99.38],[220,99.06],[210,98.64],
+        [200,98.07],[190,97.28],[180,96.15],[170,94.72],
+        [160,92.78],[150,90.28],[140,87.00],[130,83.00],
+        [120,77.90],[110,71.80],[100,64.90],[90,57.40],
+        [80,48.90],[70,40.00],[60,31.20],[50,22.80],
+        [40,15.70],[30,9.80],[20,5.20],[10,2.15],
+        [0,0.47],[-72,0.01]
+      ],
+      '2024_s1': [
+        [300,100.00],[280,99.96],[260,99.84],[250,99.69],
+        [240,99.49],[230,99.22],[220,98.84],[210,98.36],
+        [200,97.70],[190,96.80],[180,95.60],[170,94.08],
+        [160,92.05],[150,89.30],[140,85.80],[130,81.50],
+        [120,76.20],[110,69.90],[100,62.80],[90,55.20],
+        [80,46.50],[70,37.60],[60,29.00],[50,21.00],
+        [40,14.20],[30,8.60],[20,4.50],[10,1.80],
+        [0,0.38],[-72,0.01]
+      ],
+      '2024_s2': [
+        [300,100.00],[280,99.97],[260,99.87],[250,99.74],
+        [240,99.56],[230,99.31],[220,98.95],[210,98.51],
+        [200,97.88],[190,97.05],[180,95.92],[170,94.47],
+        [160,92.52],[150,89.87],[140,86.54],[130,82.38],
+        [120,77.20],[110,71.05],[100,64.15],[90,56.60],
+        [80,48.00],[70,39.00],[60,30.30],[50,22.10],
+        [40,15.10],[30,9.20],[20,4.85],[10,1.98],
+        [0,0.43],[-72,0.01]
+      ],
+      '2023_s1': [
+        [300,100.00],[280,99.95],[260,99.82],[250,99.65],
+        [240,99.43],[230,99.14],[220,98.73],[210,98.21],
+        [200,97.50],[190,96.55],[180,95.25],[170,93.65],
+        [160,91.50],[150,88.65],[140,85.00],[130,80.60],
+        [120,75.20],[110,68.80],[100,61.70],[90,54.00],
+        [80,45.30],[70,36.50],[60,27.80],[50,20.00],
+        [40,13.40],[30,8.00],[20,4.10],[10,1.60],
+        [0,0.33],[-72,0.01]
+      ],
+      '2023_s2': [
+        [300,100.00],[280,99.96],[260,99.84],[250,99.68],
+        [240,99.47],[230,99.19],[220,98.80],[210,98.30],
+        [200,97.62],[190,96.70],[180,95.44],[170,93.88],
+        [160,91.76],[150,89.00],[140,85.44],[130,81.10],
+        [120,75.80],[110,69.40],[100,62.40],[90,54.70],
+        [80,46.10],[70,37.20],[60,28.50],[50,20.60],
+        [40,13.90],[30,8.30],[20,4.30],[10,1.70],
+        [0,0.36],[-72,0.01]
+      ]
+    };
+
+    /* ═══════════════════════════════════════════════════
+       CANDIDATE POOL PER YEAR (approx registered)
+    ═══════════════════════════════════════════════════ */
+    const TOTAL_CANDIDATES_BY_YEAR = {
+      '2026': 1120000,
+      '2025': 1090000,
+      '2024': 1060000,
+      '2023': 1020000
+    };
+
+    /* ═══════════════════════════════════════════════════
+       CATEGORY LABELS & RANK MULTIPLIERS
+       Multiplier = fraction of total candidates in that
+       category pool (used to estimate category rank from CRL)
+    ═══════════════════════════════════════════════════ */
+    const CAT_LABELS = {
+      general: 'General (CRL)',
+      ews:     'EWS',
+      obc:     'OBC-NCL',
+      sc:      'SC',
+      st:      'ST',
+      pwd:     'PwD'
+    };
+
+    // Approx share of total candidates per category
+    const CAT_RANK_MULTIPLIER = {
+      general: 1.00,   // CRL itself
+      ews:     0.095,
+      obc:     0.265,
+      sc:      0.148,
+      st:      0.072,
+      pwd:     0.048
+    };
+
+    /* ═══════════════════════════════════════════════════
+       JEE ADVANCED CUTOFFS
+       NTA declares top 2,50,000 unique candidates qualify
+       (across all categories combined). Historical category-
+       wise percentile cutoffs (CRL-equivalent percentile):
+         General ≥ ~89-90 %ile, OBC ≥ ~74, SC ≥ ~54, ST ≥ ~44
+       We use CRL rank ≤ JEE_ADV_CRL_SEATS[cat] for the check
+       because rank is unambiguous.
+    ═══════════════════════════════════════════════════ */
+    // Approximate CRL rank limits for JEE Advanced qualification per category
+    // Total ~2,50,000 seats across all categories (2024 pattern)
+    const JEE_ADV_CRL_CUTOFF = {
+      general: 113120,   // ~45.2% of 2.5L = open category seats
+      ews:      25000,
+      obc:      67500,
+      sc:       37500,
+      st:       18750,
+      pwd:       2500    // horizontal reservation — same subject pool
+    };
+
+    /* ═══════════════════════════════════════════════════
+       COLLEGES — NITs, IIITs & GFTIs ONLY (JoSAA)
+       Format: { name, type, branch, closing: { general, ews, obc, sc, st } }
+       Closing ranks are CATEGORY RANKS (not CRL), sourced
+       from JoSAA Round-6 allotments 2023 & 2024.
+       NOTE: For General category, category rank = CRL rank.
+    ═══════════════════════════════════════════════════ */
+    const COLLEGES = [
+      // ── Top NITs ──────────────────────────────────────
+      { name: 'NIT Trichy',          type: 'NIT',   branch: 'CSE',
+        closing: { general: 3200,  ews: 1800,  obc: 2100,  sc: 3800,  st: 5200  } },
+      { name: 'NIT Warangal',        type: 'NIT',   branch: 'CSE',
+        closing: { general: 4100,  ews: 2300,  obc: 2800,  sc: 4800,  st: 6500  } },
+      { name: 'NIT Surathkal',       type: 'NIT',   branch: 'CSE',
+        closing: { general: 4800,  ews: 2700,  obc: 3300,  sc: 5600,  st: 7800  } },
+      { name: 'NIT Calicut',         type: 'NIT',   branch: 'CSE',
+        closing: { general: 5500,  ews: 3100,  obc: 3900,  sc: 6400,  st: 9200  } },
+      { name: 'NIT Rourkela',        type: 'NIT',   branch: 'CSE',
+        closing: { general: 6200,  ews: 3500,  obc: 4400,  sc: 7500,  st: 10500 } },
+      { name: 'NIT Allahabad (MNNIT)',type: 'NIT',  branch: 'CSE',
+        closing: { general: 7000,  ews: 4000,  obc: 5000,  sc: 8500,  st: 12000 } },
+      { name: 'NIT Jaipur (MNIT)',   type: 'NIT',   branch: 'CSE',
+        closing: { general: 7800,  ews: 4500,  obc: 5600,  sc: 9200,  st: 13500 } },
+      { name: 'NIT Bhopal (MANIT)',  type: 'NIT',   branch: 'CSE',
+        closing: { general: 9000,  ews: 5200,  obc: 6500,  sc: 10500, st: 15000 } },
+      { name: 'NIT Kurukshetra',     type: 'NIT',   branch: 'CSE',
+        closing: { general: 9800,  ews: 5700,  obc: 7100,  sc: 11500, st: 16500 } },
+      { name: 'NIT Durgapur',        type: 'NIT',   branch: 'CSE',
+        closing: { general: 11000, ews: 6400,  obc: 8000,  sc: 13000, st: 18000 } },
+      { name: 'NIT Hamirpur',        type: 'NIT',   branch: 'CSE',
+        closing: { general: 12500, ews: 7300,  obc: 9200,  sc: 14800, st: 20500 } },
+      { name: 'NIT Silchar',         type: 'NIT',   branch: 'CSE',
+        closing: { general: 14000, ews: 8200,  obc: 10500, sc: 16500, st: 23000 } },
+      { name: 'NIT Patna',           type: 'NIT',   branch: 'CSE',
+        closing: { general: 16000, ews: 9500,  obc: 12000, sc: 19000, st: 26000 } },
+      { name: 'NIT Agartala',        type: 'NIT',   branch: 'CSE',
+        closing: { general: 22000, ews: 13000, obc: 17000, sc: 26000, st: 35000 } },
+      { name: 'NIT Trichy',          type: 'NIT',   branch: 'ECE',
+        closing: { general: 6500,  ews: 3700,  obc: 4700,  sc: 8000,  st: 11000 } },
+      { name: 'NIT Warangal',        type: 'NIT',   branch: 'ECE',
+        closing: { general: 8000,  ews: 4600,  obc: 5900,  sc: 10000, st: 14000 } },
+      { name: 'NIT Surathkal',       type: 'NIT',   branch: 'Mechanical',
+        closing: { general: 13000, ews: 7600,  obc: 9700,  sc: 15500, st: 21500 } },
+      { name: 'NIT Calicut',         type: 'NIT',   branch: 'Mechanical',
+        closing: { general: 15000, ews: 8800,  obc: 11200, sc: 18000, st: 25000 } },
+
+      // ── IIITs (JoSAA participants) ─────────────────────
+      { name: 'IIIT Hyderabad',      type: 'IIIT',  branch: 'CSE',
+        closing: { general: 2200,  ews: 1200,  obc: 1500,  sc: 2800,  st: 4000  } },
+      { name: 'IIIT Allahabad',      type: 'IIIT',  branch: 'IT',
+        closing: { general: 5000,  ews: 2800,  obc: 3600,  sc: 6200,  st: 8800  } },
+      { name: 'IIIT Bangalore (IIITB)',type:'IIIT', branch: 'CSE',
+        closing: { general: 6000,  ews: 3400,  obc: 4400,  sc: 7500,  st: 10500 } },
+      { name: 'IIIT Gwalior (ABV)',  type: 'IIIT',  branch: 'IT',
+        closing: { general: 7500,  ews: 4300,  obc: 5500,  sc: 9000,  st: 13000 } },
+      { name: 'IIIT Jabalpur (PDPM)',type: 'IIIT',  branch: 'IT',
+        closing: { general: 9500,  ews: 5500,  obc: 7000,  sc: 11500, st: 16000 } },
+      { name: 'IIIT Delhi',          type: 'IIIT',  branch: 'CSE',
+        closing: { general: 4200,  ews: 2400,  obc: 3000,  sc: 5500,  st: 7500  } },
+      { name: 'IIIT Kancheepuram',   type: 'IIIT',  branch: 'CSE',
+        closing: { general: 15000, ews: 8800,  obc: 11200, sc: 18000, st: 25000 } },
+      { name: 'IIIT Kota',           type: 'IIIT',  branch: 'CSE',
+        closing: { general: 18000, ews: 10500, obc: 13500, sc: 22000, st: 30000 } },
+      { name: 'IIIT Vadodara',       type: 'IIIT',  branch: 'CSE',
+        closing: { general: 17000, ews: 10000, obc: 12800, sc: 21000, st: 29000 } },
+      { name: 'IIIT Sri City',       type: 'IIIT',  branch: 'CSE',
+        closing: { general: 20000, ews: 11800, obc: 15000, sc: 24000, st: 33000 } },
+      { name: 'IIIT Kalyani',        type: 'IIIT',  branch: 'CSE',
+        closing: { general: 25000, ews: 14500, obc: 19000, sc: 30000, st: 40000 } },
+      { name: 'IIIT Lucknow',        type: 'IIIT',  branch: 'CSE',
+        closing: { general: 22000, ews: 13000, obc: 16500, sc: 27000, st: 37000 } },
+      { name: 'IIIT Una',            type: 'IIIT',  branch: 'CSE',
+        closing: { general: 27000, ews: 16000, obc: 20500, sc: 33000, st: 45000 } },
+      { name: 'IIIT Manipur',        type: 'IIIT',  branch: 'CSE',
+        closing: { general: 35000, ews: 21000, obc: 27000, sc: 42000, st: 58000 } },
+
+      // ── GFTIs (Govt-funded, JoSAA) ────────────────────
+      { name: 'ISM Dhanbad (IIT ISM)',type:'GFTI',  branch: 'CSE',
+        closing: { general: 8500,  ews: 4900,  obc: 6300,  sc: 10500, st: 14800 } },
+      { name: 'IIEST Shibpur',       type: 'GFTI',  branch: 'CSE',
+        closing: { general: 18500, ews: 10800, obc: 13800, sc: 22000, st: 31000 } },
+      { name: 'NIT Goa',             type: 'NIT',   branch: 'CSE',
+        closing: { general: 19000, ews: 11000, obc: 14200, sc: 23000, st: 32000 } },
+      { name: 'NIT Meghalaya',       type: 'NIT',   branch: 'CSE',
+        closing: { general: 28000, ews: 16500, obc: 21000, sc: 34000, st: 47000 } },
+      { name: 'NIT Puducherry',      type: 'NIT',   branch: 'CSE',
+        closing: { general: 30000, ews: 17500, obc: 23000, sc: 36000, st: 50000 } },
+      { name: 'NIT Mizoram',         type: 'NIT',   branch: 'CSE',
+        closing: { general: 38000, ews: 22000, obc: 29000, sc: 46000, st: 63000 } },
+      { name: 'GSFC University (GFTI)',type:'GFTI', branch: 'Chemical Engg',
+        closing: { general: 45000, ews: 26000, obc: 34000, sc: 55000, st: 75000 } },
+      { name: 'BIT Mesra (GFTI)',    type: 'GFTI',  branch: 'CSE',
+        closing: { general: 16000, ews: 9300,  obc: 12000, sc: 19500, st: 27000 } },
+      { name: 'Tezpur University',   type: 'GFTI',  branch: 'CSE',
+        closing: { general: 32000, ews: 19000, obc: 24500, sc: 39000, st: 53000 } },
+      { name: 'NIT Andhra Pradesh',  type: 'NIT',   branch: 'CSE',
+        closing: { general: 25000, ews: 14800, obc: 19000, sc: 30000, st: 41000 } },
+      { name: 'NIT Uttarakhand',     type: 'NIT',   branch: 'CSE',
+        closing: { general: 30000, ews: 17500, obc: 23000, sc: 37000, st: 51000 } },
+    ];
+
+    /* ═══════════════════════════════════════════════════
+       INTERPOLATION  (sorted descending by x)
+    ═══════════════════════════════════════════════════ */
+    function interpolate(value, table) {
+      if (value >= table[0][0])                   return table[0][1];
+      if (value <= table[table.length - 1][0])    return table[table.length - 1][1];
+      for (let i = 0; i < table.length - 1; i++) {
+        const [x1, y1] = table[i];
+        const [x2, y2] = table[i + 1];
+        if (value <= x1 && value >= x2) {
+          const t = (value - x2) / (x1 - x2);
+          return y2 + t * (y1 - y2);
+        }
+      }
+      return 0;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       FORMAT HELPERS
+       IMPORTANT: fmtRank() is ONLY for display text.
+       All rank comparisons use the raw integer variables.
+    ═══════════════════════════════════════════════════ */
+    function fmtRank(n) {
+      if (!isFinite(n) || n < 1) return '<1';
+      if (n >= 100000) return (n / 100000).toFixed(2) + 'L';
+      if (n >= 1000)   return (n / 1000).toFixed(1) + 'K';
+      return Math.round(n).toString();
+    }
+    function fmtPct(p) { return (+p).toFixed(2); }
+
+    /* ═══════════════════════════════════════════════════
+       MAIN PREDICT FUNCTION
+    ═══════════════════════════════════════════════════ */
+    function predict() {
+      const phy  = parseFloat(document.getElementById('physics').value);
+      const chem = parseFloat(document.getElementById('chemistry').value);
+      const math = parseFloat(document.getElementById('maths').value);
+      const cat  = document.getElementById('category').value;
+      const year = document.getElementById('year').value;
+      const sess = document.getElementById('session').value; // 's1' or 's2'
+
+      // ── Input validation ──────────────────────────────
+      if ([phy, chem, math].some(v => isNaN(v))) {
+        alert('Please enter scores for all three subjects.'); return;
+      }
+      for (const [name, val] of [['Physics', phy], ['Chemistry', chem], ['Mathematics', math]]) {
+        if (val < -24 || val > 100) {
+          alert(`${name} score must be between -24 and 100.`); return;
+        }
+      }
+
+      const totalScore = phy + chem + math; // raw integer — used for all calcs
+
+      // ── Pick correct score→percentile map ─────────────
+      const mapKey  = `${year}_${sess}`;
+      // Fallback: if a key is missing (shouldn't happen), use the closest available
+      const pctMap  = SCORE_PCT_MAPS[mapKey] || SCORE_PCT_MAPS['2025_s1'];
+
+      // ── Percentile ────────────────────────────────────
+      let percentile = interpolate(totalScore, pctMap);
+      percentile = Math.min(100, Math.max(0.01, +percentile));
+
+      // ── Total candidates for chosen year ──────────────
+      const totalCandidates = TOTAL_CANDIDATES_BY_YEAR[year] || 1050000;
+
+      // ── CRL Rank (raw integer — NEVER formatted before comparison) ──
+      const crlRank = Math.max(1, Math.round((1 - percentile / 100) * totalCandidates));
+
+      // ── Category Rank (raw integer) ───────────────────
+      const catMult = CAT_RANK_MULTIPLIER[cat] || 1.0;
+      const catRank = Math.max(1, Math.round(crlRank * catMult));
+
+      // ── Rank used for college eligibility ─────────────
+      // General candidates: use CRL rank (= their category rank)
+      // Reserved categories: use their category rank (much lower number → better)
+      const rankForCollege = (cat === 'general') ? crlRank : catRank;
+
+      // ── Display tiles ─────────────────────────────────
+      document.getElementById('res-score').textContent    = totalScore;
+      document.getElementById('res-pct').textContent      = fmtPct(percentile);
+      document.getElementById('res-rank').textContent     = fmtRank(crlRank);
+      document.getElementById('res-cat').textContent      = fmtRank(catRank);
+      document.getElementById('res-cat-label').textContent = CAT_LABELS[cat];
+
+      // ── Progress bar ──────────────────────────────────
+      const fill = document.getElementById('prog-fill');
+      fill.style.width = '0%';
+      requestAnimationFrame(() => setTimeout(() => {
+        fill.style.width = Math.min(100, percentile) + '%';
+      }, 80));
+      document.getElementById('prog-pct-label').textContent = fmtPct(percentile) + '%ile';
+
+      // ── Verdict ───────────────────────────────────────
+      const vEl = document.getElementById('verdict');
+      if (percentile >= 99.5) {
+        vEl.className = 'verdict excellent';
+        vEl.innerHTML = '🏆 <strong>Exceptional!</strong> Top 0.5% nationwide. Premier NITs + JEE Advanced IITs are firmly in reach.';
+      } else if (percentile >= 97) {
+        vEl.className = 'verdict excellent';
+        vEl.innerHTML = '🎯 <strong>Outstanding!</strong> Top NITs (Trichy, Warangal, Surathkal) & IIIT Hyderabad are accessible. Aim for JEE Advanced too!';
+      } else if (percentile >= 93) {
+        vEl.className = 'verdict good';
+        vEl.innerHTML = '📈 <strong>Excellent!</strong> Mid-tier NITs and top IIITs are well within range. Strong JEE Advanced chance for General category.';
+      } else if (percentile >= 85) {
+        vEl.className = 'verdict good';
+        vEl.innerHTML = '✅ <strong>Good Performance.</strong> Many NITs and IIITs are reachable. Focus on weak subjects for a better rank.';
+      } else if (percentile >= 70) {
+        vEl.className = 'verdict average';
+        vEl.innerHTML = '📚 <strong>Average Range.</strong> Lower NITs, IIITs, and GFTIs are accessible. Target Session 2 for improvement.';
+      } else {
+        vEl.className = 'verdict below';
+        vEl.innerHTML = '💪 <strong>Keep Pushing.</strong> Revisit fundamentals — NCERT for Chemistry, PYQs for Maths & Physics. Session 2 is your next shot!';
+      }
+
+      // ── JEE Advanced Eligibility ──────────────────────
+      // Rule: Among ALL candidates, top 2,50,000 unique roll numbers qualify.
+      // We check CRL rank (not category rank) against per-category seat limits.
+      const advEl        = document.getElementById('advanced-elig');
+      const advCrlLimit  = JEE_ADV_CRL_CUTOFF[cat];
+      const sessionLabel = sess === 's1' ? 'Session 1 (Jan)' : 'Session 2 (Apr)';
+      const yearLabel    = year;
+
+      if (crlRank <= advCrlLimit) {
+        advEl.innerHTML = `
+          <div class="verdict excellent">
+            ✅ <strong>JEE Advanced Eligible!</strong>
+            Your estimated CRL rank (<strong>${fmtRank(crlRank)}</strong>) is within the
+            <strong>${CAT_LABELS[cat]}</strong> qualifying limit
+            (~${fmtRank(advCrlLimit)} CRL rank | ${yearLabel} ${sessionLabel}).
+            The top ~2,50,000 unique candidates across all categories qualify nationally.
+          </div>`;
+      } else {
+        const rankGap = crlRank - advCrlLimit;
+        advEl.innerHTML = `
+          <div class="verdict below">
+            ❌ <strong>JEE Advanced: Not Qualifying (yet).</strong>
+            Your CRL rank estimate (<strong>${fmtRank(crlRank)}</strong>) needs to improve by
+            ~<strong>${fmtRank(rankGap)}</strong> ranks to reach the
+            ${CAT_LABELS[cat]} cut (~rank ${fmtRank(advCrlLimit)}).
+            Improving your score by even 15–20 marks can move your rank significantly.
+          </div>`;
+      }
+
+      // ── College table (NITs / IIITs / GFTIs only) ─────
+      // Comparison: rankForCollege (raw integer) vs closing[cat] (raw integer)
+      const tbody = document.getElementById('college-body');
+      tbody.innerHTML = '';
+
+      // Type badge colours
+      const typeBadge = { NIT: '#00b4d8', IIIT: '#a0e040', GFTI: '#ff9800' };
+
+      let rowCount = 0;
+      for (const col of COLLEGES) {
+        const closingRank = col.closing[cat]; // raw integer for this category
+        if (!closingRank) continue;
+
+        let chance, cls;
+        if      (rankForCollege <= closingRank * 0.65) { chance = 'High';   cls = 'chance-high';   }
+        else if (rankForCollege <= closingRank)         { chance = 'Medium'; cls = 'chance-medium'; }
+        else if (rankForCollege <= closingRank * 1.35)  { chance = 'Low';    cls = 'chance-low';    }
+        else continue; // rank too high — skip
+
+        const color = typeBadge[col.type] || '#aaa';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <span style="display:inline-block;background:${color}22;color:${color};
+              font-size:.6rem;font-family:'Space Mono',monospace;padding:.1rem .4rem;
+              border-radius:4px;margin-right:.4rem;vertical-align:middle;">${col.type}</span>
+            ${col.name}
+          </td>
+          <td>${col.branch}</td>
+          <td>${closingRank.toLocaleString()}</td>
+          <td><span class="chance-badge ${cls}">${chance}</span></td>`;
+        tbody.appendChild(tr);
+        rowCount++;
+      }
+
+      if (rowCount === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);text-align:center;padding:1.2rem;">
+          No colleges in range yet — a score improvement of 20–30 marks can unlock many options! 💪
+        </td></tr>`;
+      }
+
+      // ── Show results ──────────────────────────────────
+      const resultsEl = document.getElementById('results');
+      resultsEl.style.display = 'block';
+      resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    /* Allow Enter key to trigger prediction */
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') predict(); });
+  </script>
+</body>
+</html>
